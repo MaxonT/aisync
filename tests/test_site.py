@@ -28,7 +28,7 @@ class ReadmeTests(unittest.TestCase):
                  "Read https://maxont.github.io/aisync/install and install aisync for me.",
                  "curl -fsSL https://maxont.github.io/aisync/install.sh | bash", "docs/assets/demo.gif",
                  "| **Context management** |", "| **Multi-agent coordination** |",
-                 "| **Observability & verification** |", "**Dogfooded:** 6,700+ journal events"]
+                 "| **Observability & verification** |", "**Dogfooded:** 13,000+ journal events"]
         pos = [README.find(s) for s in order]
         self.assertNotIn(-1, pos, [s for s, p in zip(order, pos) if p < 0])
         self.assertEqual(pos, sorted(pos))
@@ -38,7 +38,7 @@ class ReadmeTests(unittest.TestCase):
     def test_chinese_readme_mirrors_the_order(self):
         order = ["docs/assets/banner.zh.svg", "[!NOTE]", "互相看不见", "## 安装",
                  "install aisync for me.", "install.sh | bash", "docs/assets/demo.zh.gif",
-                 "| **上下文管理** |", "| **多智能体协调** |", "| **可观测与校验** |", "6,700+"]
+                 "| **上下文管理** |", "| **多智能体协调** |", "| **可观测与校验** |", "13,000+"]
         pos = [README_ZH.find(s) for s in order]
         self.assertNotIn(-1, pos, [s for s, p in zip(order, pos) if p < 0])
         self.assertEqual(pos, sorted(pos))

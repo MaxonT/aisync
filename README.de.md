@@ -121,7 +121,7 @@ Schritt für Schritt: [So funktioniert es](https://maxont.github.io/aisync/how-i
 
 aisync übernimmt auch den Regelteil: ein Regelblock, der in die Regeldatei jedes Tools kopiert wird, 3-Wege-synchronisiert; Konflikte werden nie überschrieben.
 
-**Dogfooding:** 6,700+ Journal-Ereignisse im eigenen Hub des Autors.
+**Dogfooding:** 13,000+ Journal-Ereignisse im eigenen Hub des Autors.
 
 ## Warum nicht einfach AGENTS.md?
 

@@ -122,7 +122,7 @@ Paso a paso: [cómo funciona](https://maxont.github.io/aisync/how-it-works/) · 
 
 aisync también se encarga de la parte de las reglas: un bloque de reglas copiado en el archivo de reglas de cada herramienta, sincronizado en 3 vías, sin sobrescribir nunca los conflictos.
 
-**Usado en casa:** más de 6.700 eventos en el diario del hub del autor.
+**Usado en casa:** más de 13.000 eventos en el diario del hub del autor.
 
 ## ¿Por qué no solo AGENTS.md?
 

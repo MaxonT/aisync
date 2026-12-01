@@ -122,7 +122,7 @@ Pas à pas : [comment ça marche](https://maxont.github.io/aisync/how-it-works/)
 
 aisync gère aussi la partie règles : un bloc de règles unique, copié dans le fichier de règles de chaque outil, synchronisé en 3 voies, les conflits n'étant jamais écrasés.
 
-**Utilisé en interne :** plus de 6 700 événements de journal sur le hub de l'auteur.
+**Utilisé en interne :** plus de 13 000 événements de journal sur le hub de l'auteur.
 
 ## Pourquoi pas seulement AGENTS.md ?
 

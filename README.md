@@ -122,7 +122,7 @@ Step by step: [how it works](https://maxont.github.io/aisync/how-it-works/) · t
 
 aisync also does the rules part: one rules block copied into every tool's own rule file, synced 3-way, conflicts never overwritten.
 
-**Dogfooded:** 6,700+ journal events on the author's own hub.
+**Dogfooded:** 13,000+ journal events on the author's own hub (counted 2026-12-01).
 
 ## Why not just AGENTS.md?
 
