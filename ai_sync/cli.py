@@ -133,6 +133,11 @@ def cmd_init(a) -> int:
 
 def _default_project() -> str:
     try:
+        r = subprocess.run(["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True, timeout=5)
+        if r.returncode == 0 and r.stdout.strip():
+            common = Path(r.stdout.strip()).resolve()
+            if common.name == ".git":
+                return common.parent.name
         r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=5)
         return Path(r.stdout.strip()).name if r.returncode == 0 else ""
     except (OSError, subprocess.TimeoutExpired):
