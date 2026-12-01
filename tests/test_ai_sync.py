@@ -547,3 +547,35 @@ class StaleLockTests(Base):
             core.git_run(self.cfg, ["add", "x.md"])
         self.assertTrue(lock.exists())
         self.assertFalse(core.clear_stale_lock("some other git error"))
+
+
+class DefaultProjectTests(Base):
+    """_default_project() resolves git worktrees to the main repo name, not the worktree directory."""
+
+    def test_resolves_main_repo_name_from_worktree_and_subdirs(self):
+        repo = self.t / "my-project"
+        repo.mkdir()
+        _git(repo, "init")
+        (repo / "README.md").write_text("hi\n")
+        _git(repo, "add", "README.md")
+        _git(repo, "commit", "-m", "init")
+        sub = repo / "nested" / "dir"
+        sub.mkdir(parents=True)
+
+        wt = self.t / "wt-session-123"
+        _git(repo, "worktree", "add", "-b", "wt-branch", str(wt))
+        wt_sub = wt / "nested"
+        wt_sub.mkdir(parents=True, exist_ok=True)
+
+        non_git = self.t / "plain-dir"
+        non_git.mkdir()
+
+        prev = os.getcwd()
+        try:
+            for path in (repo, sub, wt, wt_sub):
+                os.chdir(path)
+                self.assertEqual(cli._default_project(), "my-project")
+            os.chdir(non_git)
+            self.assertEqual(cli._default_project(), "")
+        finally:
+            os.chdir(prev)
