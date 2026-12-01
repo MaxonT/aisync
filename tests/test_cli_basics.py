@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from ai_sync import __version__, cli, update
+from test_ai_sync import Base
 
 
 def run_cli(*argv):
@@ -49,6 +50,17 @@ class HelpCommandTests(unittest.TestCase):
         code, text = run_cli("help", "nope")
         self.assertEqual(code, 2)
         self.assertIn("no such command: nope", text)
+
+
+class LogKindTests(Base):
+    def test_log_refuses_claim_and_release(self):
+        for kind in ("claim", "release"):
+            code, text = run_cli("log", "-a", "codex", "-p", "api", "-k", kind, "-m", "x")
+            self.assertEqual(code, 2)
+            self.assertIn(f"aisync {kind}", text)
+        code, text = run_cli("log", "-a", "codex", "-p", "api", "-m", "plain line")
+        self.assertEqual(code, 0)
+        self.assertIn("logged", text)
 
 
 class UpdateTests(unittest.TestCase):

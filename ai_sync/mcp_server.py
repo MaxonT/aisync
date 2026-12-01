@@ -54,6 +54,7 @@ def rule_add(agent: str, when: str, do: str, topic: str, reason: str, not_: str 
 def log(agent: str, project: str, summary: str, kind: str = "dev_log", files: str = "") -> str:
     """Append one event to the journal (kinds: dev_log, decision, blocked, unblocked, rule_change, note)."""
     try:
+        core.check_log_kind(kind)
         ev = core.append_event(_cfg(), agent=agent, kind=kind, project=project, summary=summary,
                                files=[f.strip() for f in files.split(",") if f.strip()])
     except ValueError as ex:
