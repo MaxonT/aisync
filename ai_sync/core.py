@@ -230,6 +230,14 @@ def read_events(cfg: Config) -> list[dict]:
     return out
 
 
+def check_log_kind(kind: str) -> None:
+    """`log` records plain journal lines only: claim/release events are written by
+    `aisync claim` / `aisync release` themselves, so logging one would only
+    pretend to claim or release."""
+    if kind in ("claim", "release"):
+        raise ValueError(f"log cannot record a {kind}: use `aisync {kind}` instead")
+
+
 def append_event(cfg: Config, *, agent: str, kind: str, summary: str, project: str = "",
                  files=(), refs: dict | None = None, ts: str | None = None) -> dict:
     agent, summary = (agent or "").strip(), (summary or "").strip()

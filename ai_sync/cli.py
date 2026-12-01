@@ -143,6 +143,7 @@ def cmd_log(a) -> int:
     refs = dict(r.split("=", 1) for r in a.ref or [] if "=" in r)
     files = [f.strip() for f in (a.files or "").split(",") if f.strip()]
     try:
+        core.check_log_kind(a.kind)
         ev = core.append_event(core.load_config(), agent=a.agent or os.environ.get("AISYNC_AGENT", ""),
                                kind=a.kind, summary=a.summary, project=a.project or _default_project(),
                                files=files, refs=refs)

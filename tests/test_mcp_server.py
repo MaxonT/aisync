@@ -44,6 +44,19 @@ class ToolTests(Base):
         self.assertEqual(mcp_server.news("cursor", "m1"), "nothing new")
         self.assertIn("claude-code", mcp_server.status())
 
+    def test_log_refuses_claim_and_release_kinds(self):
+        self._truth()
+        for kind in ("claim", "release"):
+            out = mcp_server.log("codex", "api", "x", kind=kind)
+            self.assertTrue(out.startswith("refused"), out)
+            self.assertIn(f"aisync {kind}", out)
+        kinds = {e["kind"] for e in core.read_events(self.cfg)}
+        self.assertNotIn("claim", kinds)
+        self.assertNotIn("release", kinds)
+        # the real commands still write those events
+        self.assertIn("claimed api", mcp_server.claim("codex", "api", "SDK upgrade", "app/payments/"))
+        self.assertEqual(mcp_server.release("codex", "api"), "released 1 claim(s)")
+
     def test_rule_add_via_fields_and_refusal(self):
         self._truth()
         out = mcp_server.rule_add("codex", "a contract changes", "ship a contract test", "最高优先级", "owner said",
