@@ -28,7 +28,7 @@ class ReadmeTests(unittest.TestCase):
                  "Read https://maxont.github.io/aisync/install and install aisync for me.",
                  "curl -fsSL https://maxont.github.io/aisync/install.sh | bash", "docs/assets/demo.gif",
                  "| **Context management** |", "| **Multi-agent coordination** |",
-                 "| **Observability & verification** |", "**Dogfooded:** 13,000+ journal events"]
+                 "| **Observability & verification** |", "**Dogfooded:**"]
         pos = [README.find(s) for s in order]
         self.assertNotIn(-1, pos, [s for s, p in zip(order, pos) if p < 0])
         self.assertEqual(pos, sorted(pos))
@@ -38,10 +38,24 @@ class ReadmeTests(unittest.TestCase):
     def test_chinese_readme_mirrors_the_order(self):
         order = ["docs/assets/banner.zh.svg", "[!NOTE]", "互相看不见", "## 安装",
                  "install aisync for me.", "install.sh | bash", "docs/assets/demo.zh.gif",
-                 "| **上下文管理** |", "| **多智能体协调** |", "| **可观测与校验** |", "13,000+"]
+                 "| **上下文管理** |", "| **多智能体协调** |", "| **可观测与校验** |", "**自己先用过：**"]
         pos = [README_ZH.find(s) for s in order]
         self.assertNotIn(-1, pos, [s for s, p in zip(order, pos) if p < 0])
         self.assertEqual(pos, sorted(pos))
+
+    def test_dogfood_count_never_overclaims(self):
+        # the README number is a floor: it must not exceed the events in the local journal
+        import sys
+        sys.path.insert(0, str(ROOT / "tools"))
+        import dogfood_count
+        n = dogfood_count.count_events()
+        if n is None:
+            self.skipTest("no local journal (CI)")
+        for text in (README, README_ZH):
+            m = re.search(r"Dogfooded:\*\* ([\d,]+)\+|自己先用过：\*\* [^0-9]*([\d,]+)\+", text)
+            self.assertIsNotNone(m)
+            claimed = int((m.group(1) or m.group(2)).replace(",", ""))
+            self.assertLessEqual(claimed, n, f"README claims {claimed}+ but the journal has {n}")
 
     def test_english_and_chinese_images_never_mix(self):
         en_imgs = re.findall(r"docs/assets/[\w.-]+", README)
