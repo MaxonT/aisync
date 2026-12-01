@@ -52,6 +52,24 @@ class BoardOnRealHubTests(Base):
         self.assertIn("aisync demo", out)
         self.assertFalse((self.t / "b.html").exists())
 
+    def test_blocked_history_scopes_unblocked_without_blocked_id_to_same_agent(self):
+        b_a = core.append_event(self.cfg, agent="cursor", kind="blocked", project="api", summary="cursor blocker")
+        b_b = core.append_event(self.cfg, agent="codex", kind="blocked", project="api", summary="codex blocker")
+        core.append_event(self.cfg, agent="claude-code", kind="unblocked", project="api", summary="unrelated")
+        pairs = {b["id"]: u for b, u in board._blocked_history(core.read_events(self.cfg))}
+        self.assertIsNone(pairs[b_a["id"]])
+        self.assertIsNone(pairs[b_b["id"]])
+
+        u_a = core.append_event(self.cfg, agent="cursor", kind="unblocked", project="api", summary="cursor done")
+        pairs = {b["id"]: u for b, u in board._blocked_history(core.read_events(self.cfg))}
+        self.assertEqual(pairs[b_a["id"]]["id"], u_a["id"])
+        self.assertIsNone(pairs[b_b["id"]])
+
+        u_b = core.append_event(self.cfg, agent="claude-code", kind="unblocked", project="api",
+                                summary="explicit close", refs={"blocked_id": b_b["id"]})
+        pairs = {b["id"]: u for b, u in board._blocked_history(core.read_events(self.cfg))}
+        self.assertEqual(pairs[b_b["id"]]["id"], u_b["id"])
+
 
 class BoardOnDemoHubTests(unittest.TestCase):
     def setUp(self):

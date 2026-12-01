@@ -133,7 +133,10 @@ def _blocked_history(events: list[dict]) -> list[tuple[dict, dict | None]]:
             opened[e["id"]] = e
         elif e.get("kind") == "unblocked":
             target = (e.get("refs") or {}).get("blocked_id")
-            for bid in [b for b, v in opened.items() if b == target or (not target and v.get("project") == e.get("project"))]:
+            for bid in [
+                b for b, v in opened.items()
+                if b == target or (not target and v.get("project") == e.get("project") and v.get("agent") == e.get("agent"))
+            ]:
                 pairs.append((opened.pop(bid), e))
     pairs += [(b, None) for b in opened.values()]
     return sorted(pairs, key=lambda p: p[0]["ts"], reverse=True)

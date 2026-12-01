@@ -495,7 +495,10 @@ def build_current(events: list[dict], tail: int = 15) -> dict:
             blocked[e["id"]] = brief
         elif e.get("kind") == "unblocked":
             target = (e.get("refs") or {}).get("blocked_id")
-            for bid in [b for b, v in blocked.items() if b == target or (not target and v["project"] == e.get("project"))]:
+            for bid in [
+                b for b, v in blocked.items()
+                if b == target or (not target and v["project"] == e.get("project") and v.get("agent") == e.get("agent"))
+            ]:
                 del blocked[bid]
     return {"event_count": len(events), "agents": agents, "projects": projects,
             "open_blocked": list(blocked.values()), "tail": [

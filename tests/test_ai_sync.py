@@ -227,6 +227,23 @@ class RenderHarvestTests(Base):
         core.render(self.cfg)
         self.assertEqual(json.loads((self.cfg.state / "current.json").read_text())["open_blocked"], [])
 
+    def test_unblocked_without_blocked_id_only_closes_same_agent(self):
+        b_a = core.append_event(self.cfg, agent="cursor", kind="blocked", project="p", summary="cursor blocker")
+        b_b = core.append_event(self.cfg, agent="codex", kind="blocked", project="p", summary="codex blocker")
+        core.append_event(self.cfg, agent="claude-code", kind="unblocked", project="p", summary="unrelated unblock")
+        cur = core.build_current(core.read_events(self.cfg))
+        self.assertEqual([b["summary"] for b in cur["open_blocked"]], ["cursor blocker", "codex blocker"])
+
+        core.append_event(self.cfg, agent="cursor", kind="unblocked", project="p", summary="cursor resolved")
+        cur = core.build_current(core.read_events(self.cfg))
+        self.assertEqual([b["summary"] for b in cur["open_blocked"]], ["codex blocker"])
+
+        core.append_event(self.cfg, agent="claude-code", kind="unblocked", project="p",
+                          summary="closed by id", refs={"blocked_id": b_b["id"]})
+        cur = core.build_current(core.read_events(self.cfg))
+        self.assertEqual(cur["open_blocked"], [])
+        self.assertNotEqual(b_a["id"], b_b["id"])
+
     def test_render_is_stable_when_nothing_changed(self):
         core.append_event(self.cfg, agent="cursor", kind="note", summary="x")
         core.render(self.cfg)
