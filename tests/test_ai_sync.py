@@ -119,6 +119,32 @@ class JournalTests(Base):
         j.write_text("\n".join([lines[0], lines[2]]) + "\n")
         self.assertTrue(any("prev link broken" in p for p in core.verify_chain(self.cfg)))
 
+    def test_deleted_last_line_is_detected(self):
+        for s in ("a", "b", "c"):
+            core.append_event(self.cfg, agent="x", kind="note", summary=s)
+        self.assertEqual(core.verify_chain(self.cfg), [])
+        j = self.home / "journal.jsonl"
+        lines = j.read_text().splitlines()
+        j.write_text("\n".join(lines[:-1]) + "\n")
+        self.assertTrue(any("journal tail mismatch" in p for p in core.verify_chain(self.cfg)))
+
+    def test_emptied_journal_is_detected(self):
+        for s in ("a", "b"):
+            core.append_event(self.cfg, agent="x", kind="note", summary=s)
+        (self.home / "journal.jsonl").write_text("")
+        self.assertTrue(any("journal tail mismatch" in p for p in core.verify_chain(self.cfg)))
+
+    def test_hub_without_head_file_verifies_as_before(self):
+        # A hub created before journal-head.json existed: no tail check yet,
+        # and the next append creates the head with the full count.
+        core.append_event(self.cfg, agent="x", kind="note", summary="a")
+        (self.home / "journal-head.json").unlink()
+        self.assertEqual(core.verify_chain(self.cfg), [])
+        core.append_event(self.cfg, agent="x", kind="note", summary="b")
+        head = json.loads((self.home / "journal-head.json").read_text())
+        self.assertEqual(head["events"], 2)
+        self.assertEqual(core.verify_chain(self.cfg), [])
+
     def test_validation(self):
         with self.assertRaises(ValueError):
             core.append_event(self.cfg, agent="", kind="dev_log", summary="x")
