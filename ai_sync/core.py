@@ -33,7 +33,7 @@ PROG_START = "<!-- aisync:progress:start -->"
 PROG_END = "<!-- aisync:progress:end -->"
 KINDS = ("dev_log", "decision", "blocked", "unblocked", "rule_change", "commit", "note", "claim", "release")
 # Only these files go into git; logs/backups/locks stay local (see .gitignore).
-TRACKED = ["journal.jsonl", "preferences.md", "rules-archive.md", "rules-enforcement.toml", "agents.md", "config.toml", "state/current.json",
+TRACKED = ["journal.jsonl", "journal-head.json", "preferences.md", "rules-archive.md", "rules-enforcement.toml", "agents.md", "config.toml", "state/current.json",
            ".gitignore"]
 RUNS_MAX_BYTES = 5 * 1024 * 1024
 BACKUPS_PER_TARGET = 20
@@ -250,18 +250,22 @@ def append_event(cfg: Config, *, agent: str, kind: str, summary: str, project: s
             fh.write(json.dumps(body, ensure_ascii=False) + "\n")
             fh.flush()
             os.fsync(fh.fileno())
+        # Record the tail outside the journal: without this, deleting the last
+        # line(s) leaves a shorter chain that still verifies (issue #23).
+        save_json(cfg.root / "journal-head.json",
+                  {"events": len(events) + 1, "last_id": body["id"]})
     return body
 
 
 def verify_chain(cfg: Config) -> list[str]:
     """Empty list = intact. Reports hand edits, lost events and forks."""
     path = cfg.root / "journal.jsonl"
-    if not path.exists():
-        return []
-    problems, prev = [], "genesis"
-    for i, line in enumerate(path.read_text().splitlines(), 1):
+    problems, prev, count = [], "genesis", 0
+    lines = path.read_text().splitlines() if path.exists() else []
+    for i, line in enumerate(lines, 1):
         if not line.strip():
             continue
+        count += 1
         try:
             ev = json.loads(line)
         except json.JSONDecodeError:
@@ -272,6 +276,21 @@ def verify_chain(cfg: Config) -> list[str]:
         if _event_id(ev.get("prev", ""), ev) != ev.get("id"):
             problems.append(f"line {i}: id mismatch (event edited by hand)")
         prev = ev.get("id", "")
+    # Tail check: the chain alone cannot see a deleted last line, so compare
+    # against the head append_event records. A hub from before the head file
+    # existed has none yet; it verifies as before and gains one on next append.
+    head_path = cfg.root / "journal-head.json"
+    if head_path.exists():
+        head = load_json(head_path, None)
+        if not isinstance(head, dict) or not isinstance(head.get("events"), int) \
+                or not isinstance(head.get("last_id"), str):
+            problems.append("journal-head.json: not a valid journal head "
+                            "(expected events count and last_id)")
+        elif head["events"] != count or head["last_id"] != prev:
+            problems.append(
+                f"journal tail mismatch: journal-head.json records {head['events']} "
+                f"event(s) ending {head['last_id']}, journal has {count} ending {prev} "
+                "(last line(s) deleted, or the head file edited)")
     return problems
 
 
